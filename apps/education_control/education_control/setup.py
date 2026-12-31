@@ -23,8 +23,7 @@ def ensure_roles_and_user_school_field():
             "fieldtype": "Link",
             "options": "Education School",
             "insert_after": "user_type",
-            "description": "School assigned to this user. Managed by central administration.",
-            "permlevel": 1,
+            "description": "School assigned by central administration.",
             "read_only": 1
         }]
     }, update=True)
