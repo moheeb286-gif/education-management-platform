@@ -1,0 +1,61 @@
+name: Frappe tests
+on:
+  push:
+    branches: ["fix/**", "feature/**"]
+permissions:
+  contents: read
+concurrency:
+  group: tests-${{ github.ref }}
+  cancel-in-progress: true
+jobs:
+  test:
+    runs-on: ubuntu-latest
+    timeout-minutes: 45
+    services:
+      mariadb:
+        image: mariadb:11.8
+        env:
+          MARIADB_ROOT_PASSWORD: root
+        ports: ["3306:3306"]
+        options: --health-cmd="healthcheck.sh --connect --innodb_initialized" --health-interval=5s --health-retries=20
+      redis-cache:
+        image: redis:alpine
+        ports: ["13000:6379"]
+      redis-queue:
+        image: redis:alpine
+        ports: ["11000:6379"]
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.14"
+      - uses: actions/setup-node@v4
+        with:
+          node-version: 24
+      - name: Install Frappe
+        run: |
+          sudo apt-get update -qq
+          sudo apt-get install -y -qq libmariadb-dev pkg-config mariadb-client
+          npm install -g yarn
+          pip install frappe-bench
+          bench init --frappe-branch version-16 --skip-assets --skip-redis-config-generation --python "$(which python)" "$HOME/bench"
+          cd "$HOME/bench"
+          bench set-config -g db_host 127.0.0.1
+          bench set-config -g redis_cache redis://127.0.0.1:13000
+          bench set-config -g redis_queue redis://127.0.0.1:11000
+          bench set-config -g redis_socketio redis://127.0.0.1:11000
+          cp -r "$GITHUB_WORKSPACE/apps/education_control" apps/
+          ./env/bin/pip install -e apps/education_control
+          printf '\neducation_control\n' >> sites/apps.txt
+      - name: Create test site and install the app
+        run: |
+          cd "$HOME/bench"
+          bench new-site test.local --db-root-password root --admin-password admin --mariadb-user-host-login-scope='%'
+          bench --site test.local install-app education_control
+          bench --site test.local set-config allow_tests true
+      - name: Run tests
+        run: |
+          cd "$HOME/bench"
+          bench --site test.local run-tests --app education_control
