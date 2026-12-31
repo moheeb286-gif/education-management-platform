@@ -82,6 +82,8 @@ def validate_school_scope(doc, method=None):
 def validate_user_school_assignment(doc, method=None):
     """Only central administrators may change a user's school assignment."""
     if doc.is_new():
+        if doc.education_school and not _is_central(frappe.session.user):
+            frappe.throw("Only central administrators may assign a user to a school.", frappe.PermissionError)
         return
     old_school = frappe.db.get_value("User", doc.name, "education_school")
     if old_school != doc.education_school and not _is_central(frappe.session.user):
