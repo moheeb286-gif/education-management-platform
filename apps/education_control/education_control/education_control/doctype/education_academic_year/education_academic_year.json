@@ -1,0 +1,76 @@
+{
+  "doctype": "DocType",
+  "name": "Education Academic Year",
+  "module": "Education Control",
+  "custom": 0,
+  "istable": 0,
+  "track_changes": 1,
+  "autoname": "field:year_code",
+  "title_field": "year_name",
+  "search_fields": "year_code,year_name",
+  "fields": [
+    {
+      "fieldname": "year_code",
+      "label": "Year Code",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "unique": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "year_name",
+      "label": "Academic Year",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "start_date",
+      "label": "Start Date",
+      "fieldtype": "Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "end_date",
+      "label": "End Date",
+      "fieldtype": "Date",
+      "reqd": 1
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Select",
+      "options": "Planned\nActive\nClosed",
+      "default": "Planned",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "is_current",
+      "label": "Current Academic Year",
+      "fieldtype": "Check",
+      "default": 0
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 0,
+      "report": 1,
+      "export": 1
+    },
+    {
+      "role": "Education Central Admin",
+      "read": 1,
+      "write": 1,
+      "create": 1,
+      "delete": 0,
+      "report": 1,
+      "export": 1
+    }
+  ],
+  "allow_rename": 0
+}
