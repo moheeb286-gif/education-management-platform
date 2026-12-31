@@ -1,0 +1,46 @@
+Education School,المدرسة
+Education Stage,المرحلة
+Education Grade,الصف
+Education Academic Year,السنة الدراسية
+Education School Stage,مراحل المدرسة
+Education School Grade,صفوف المدرسة
+Education Section,الشعبة
+Education Student,الطالب
+Education Enrollment,القيد
+Education Attendance,الحضور
+School,المدرسة
+Stage,المرحلة
+Grade,الصف
+Academic Year,السنة الدراسية
+Section Name,اسم الشعبة
+Section,الشعبة
+Capacity,السعة
+Student,الطالب
+Student Code,رقم الطالب
+Full Name,الاسم الكامل
+Gender,الجنس
+Male,ذكر
+Female,أنثى
+Birth Date,تاريخ الميلاد
+Status,الحالة
+Active,نشط
+Cancelled,ملغى
+Withdrawn,منسحب
+Transferred,منقول
+Graduated,متخرج
+Guardian Name,اسم ولي الأمر
+Guardian Phone,هاتف ولي الأمر
+Address,العنوان
+Date,التاريخ
+Enrollment,القيد
+Present,حاضر
+Absent,غائب
+Late,متأخر
+Excused,بعذر
+Note,ملاحظة
+School Code,رمز المدرسة
+School Name,اسم المدرسة
+Short Name,الاسم المختصر
+Phone,الهاتف
+Email,البريد
+Enabled,مفعل

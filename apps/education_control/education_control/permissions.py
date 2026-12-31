@@ -6,7 +6,10 @@ Future school-owned DocTypes must be added to the hooks and tested before use.
 import frappe
 
 CENTRAL_ROLES = {"System Manager", "Education Central Admin"}
-SCHOOL_SCOPED_DOCTYPES = {"Education School Stage", "Education School Grade"}
+SCHOOL_SCOPED_DOCTYPES = {
+    "Education School Stage", "Education School Grade", "Education Section",
+    "Education Student", "Education Enrollment", "Education Attendance",
+}
 
 
 def _is_central(user):
@@ -41,6 +44,34 @@ def education_school_grade_query(user):
     if _is_central(user):
         return ""
     return _scope_condition("Education School Grade", "school", user)
+
+
+def education_section_query(user):
+    user = user or frappe.session.user
+    if _is_central(user):
+        return ""
+    return _scope_condition("Education Section", "school", user)
+
+
+def education_student_query(user):
+    user = user or frappe.session.user
+    if _is_central(user):
+        return ""
+    return _scope_condition("Education Student", "school", user)
+
+
+def education_enrollment_query(user):
+    user = user or frappe.session.user
+    if _is_central(user):
+        return ""
+    return _scope_condition("Education Enrollment", "school", user)
+
+
+def education_attendance_query(user):
+    user = user or frappe.session.user
+    if _is_central(user):
+        return ""
+    return _scope_condition("Education Attendance", "school", user)
 
 
 def _scope_condition(doctype, field, user):

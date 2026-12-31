@@ -1,0 +1,92 @@
+{
+  "doctype": "DocType",
+  "name": "Education Student",
+  "module": "Education Control",
+  "custom": 0,
+  "istable": 0,
+  "track_changes": 1,
+  "autoname": "hash",
+  "fields": [
+    {
+      "fieldname": "school",
+      "label": "School",
+      "fieldtype": "Link",
+      "options": "Education School",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "student_code",
+      "label": "Student Code",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "full_name",
+      "label": "Full Name",
+      "fieldtype": "Data",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "gender",
+      "label": "Gender",
+      "fieldtype": "Select",
+      "options": "Male\nFemale",
+      "reqd": 1
+    },
+    {
+      "fieldname": "birth_date",
+      "label": "Birth Date",
+      "fieldtype": "Date"
+    },
+    {
+      "fieldname": "status",
+      "label": "Status",
+      "fieldtype": "Select",
+      "options": "Active\nWithdrawn\nTransferred\nGraduated",
+      "default": "Active",
+      "reqd": 1,
+      "in_list_view": 1
+    },
+    {
+      "fieldname": "guardian_name",
+      "label": "Guardian Name",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "guardian_phone",
+      "label": "Guardian Phone",
+      "fieldtype": "Data"
+    },
+    {
+      "fieldname": "address",
+      "label": "Address",
+      "fieldtype": "Small Text"
+    }
+  ],
+  "permissions": [
+    {
+      "role": "System Manager",
+      "read": 1,
+      "report": 1,
+      "write": 1,
+      "create": 1,
+      "export": 1
+    },
+    {
+      "role": "Education Central Admin",
+      "read": 1,
+      "report": 1
+    },
+    {
+      "role": "School Administrator",
+      "read": 1,
+      "report": 1,
+      "write": 1,
+      "create": 1
+    }
+  ],
+  "allow_rename": 0
+}
