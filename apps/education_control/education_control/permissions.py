@@ -1,7 +1,7 @@
 """Server-side school scoping for the central registry DocTypes.
 
-This is an initial isolation layer for the registry only. Future school-owned
-DocTypes must be added to SCHOOL_SCOPED_DOCTYPES before they are exposed.
+This initial isolation layer covers school-stage and school-grade assignments.
+Future school-owned DocTypes must be added to the hooks and tested before use.
 """
 import frappe
 
@@ -9,12 +9,8 @@ CENTRAL_ROLES = {"System Manager", "Education Central Admin"}
 SCHOOL_SCOPED_DOCTYPES = {"Education School Stage", "Education School Grade"}
 
 
-def _has_role(user, roles):
-    return bool(set(frappe.get_roles(user)) & set(roles))
-
-
 def _is_central(user):
-    return _has_role(user, CENTRAL_ROLES)
+    return bool(set(frappe.get_roles(user)) & CENTRAL_ROLES)
 
 
 def _user_school(user):
@@ -26,23 +22,11 @@ def _user_school(user):
 def _require_school(user):
     school = _user_school(user)
     if not school:
-        frappe.throw("Your user account is not linked to a school or the school is unavailable.", frappe.PermissionError)
+        frappe.throw("Your user account is not linked to a school.", frappe.PermissionError)
     status = frappe.db.get_value("Education School", school, "status")
     if status != "Active":
         frappe.throw("Your school is not active.", frappe.PermissionError)
     return school
-
-
-def school_scope_query(user):
-    """SQL condition for list/report queries on school-scoped registry records."""
-    user = user or frappe.session.user
-    if _is_central(user):
-        return ""
-    school = _user_school(user)
-    if not school:
-        return "1=0"
-    escaped = frappe.db.escape(school)
-    return f"`tab{frappe.local.form_dict.get('doctype', '')}`.`school` = {escaped}"
 
 
 def education_school_stage_query(user):
@@ -70,12 +54,10 @@ def has_school_scope_permission(doc, ptype=None, user=None):
     school = _user_school(user)
     if not school or doc.school != school:
         return False
-    status = frappe.db.get_value("Education School", school, "status")
-    return status == "Active"
+    return frappe.db.get_value("Education School", school, "status") == "Active"
 
 
 def validate_school_scope(doc, method=None):
-    """Reject forged school links and ensure assigned stages/grades are valid."""
     user = frappe.session.user
     if _is_central(user):
         return
@@ -93,3 +75,14 @@ def validate_school_scope(doc, method=None):
             "school": school, "stage": doc.stage, "enabled": 1
         }):
             frappe.throw("Enable this stage for your school before assigning its grade.")
+        if not frappe.db.get_value("Education Grade", doc.grade, "enabled"):
+            frappe.throw("The selected central grade is disabled.")
+
+
+def validate_user_school_assignment(doc, method=None):
+    """Only central administrators may change a user's school assignment."""
+    if doc.is_new():
+        return
+    old_school = frappe.db.get_value("User", doc.name, "education_school")
+    if old_school != doc.education_school and not _is_central(frappe.session.user):
+        frappe.throw("Only central administrators may change a user's school assignment.", frappe.PermissionError)
