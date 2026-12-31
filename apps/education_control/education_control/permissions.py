@@ -33,16 +33,42 @@ def education_school_stage_query(user):
     user = user or frappe.session.user
     if _is_central(user):
         return ""
-    school = _user_school(user)
-    return f"`tabEducation School Stage`.`school` = {frappe.db.escape(school)}" if school else "1=0"
+    return _scope_condition("Education School Stage", "school", user)
 
 
 def education_school_grade_query(user):
     user = user or frappe.session.user
     if _is_central(user):
         return ""
+    return _scope_condition("Education School Grade", "school", user)
+
+
+def _scope_condition(doctype, field, user):
     school = _user_school(user)
-    return f"`tabEducation School Grade`.`school` = {frappe.db.escape(school)}" if school else "1=0"
+    if not school or not _is_active(school):
+        return "1=0"
+    return f"`tab{doctype}`.`{field}` = {frappe.db.escape(school)}"
+
+
+def _is_active(school):
+    return frappe.db.get_value("Education School", school, "status") == "Active"
+
+
+def education_school_query(user):
+    """A school user sees only their own school record, even when suspended."""
+    user = user or frappe.session.user
+    if _is_central(user):
+        return ""
+    school = _user_school(user)
+    return f"`tabEducation School`.`name` = {frappe.db.escape(school)}" if school else "1=0"
+
+
+def has_school_record_permission(doc, ptype=None, user=None):
+    user = user or frappe.session.user
+    if _is_central(user):
+        return True
+    school = _user_school(user)
+    return bool(school) and doc.name == school
 
 
 def has_school_scope_permission(doc, ptype=None, user=None):
@@ -54,7 +80,7 @@ def has_school_scope_permission(doc, ptype=None, user=None):
     school = _user_school(user)
     if not school or doc.school != school:
         return False
-    return frappe.db.get_value("Education School", school, "status") == "Active"
+    return _is_active(school)
 
 
 def validate_school_scope(doc, method=None):
@@ -64,6 +90,9 @@ def validate_school_scope(doc, method=None):
     if doc.doctype not in SCHOOL_SCOPED_DOCTYPES:
         frappe.throw("Only central administrators may modify this record.", frappe.PermissionError)
     school = _require_school(user)
+    # The permission check sees the submitted values, so also check the stored owner.
+    if not doc.is_new() and frappe.db.get_value(doc.doctype, doc.name, "school") != school:
+        frappe.throw("You cannot modify records of another school.", frappe.PermissionError)
     if doc.school and doc.school != school:
         frappe.throw("You cannot create or modify records for another school.", frappe.PermissionError)
     doc.school = school
@@ -82,9 +111,9 @@ def validate_school_scope(doc, method=None):
 def validate_user_school_assignment(doc, method=None):
     """Only central administrators may change a user's school assignment."""
     if doc.is_new():
-        if doc.education_school and not _is_central(frappe.session.user):
+        if doc.get("education_school") and not _is_central(frappe.session.user):
             frappe.throw("Only central administrators may assign a user to a school.", frappe.PermissionError)
         return
     old_school = frappe.db.get_value("User", doc.name, "education_school")
-    if old_school != doc.education_school and not _is_central(frappe.session.user):
+    if (old_school or None) != (doc.get("education_school") or None) and not _is_central(frappe.session.user):
         frappe.throw("Only central administrators may change a user's school assignment.", frappe.PermissionError)

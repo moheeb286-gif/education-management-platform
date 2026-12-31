@@ -24,6 +24,7 @@ def ensure_roles_and_user_school_field():
             "options": "Education School",
             "insert_after": "user_type",
             "description": "School assigned by central administration.",
-            "read_only": 1
+            "read_only": 0,
+            "read_only_depends_on": "eval:!frappe.user.has_role(['System Manager', 'Education Central Admin'])"
         }]
     }, update=True)
